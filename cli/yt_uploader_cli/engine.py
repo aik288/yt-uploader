@@ -188,7 +188,7 @@ class UploadEngine:
 
     def check_auth(self) -> None:
         response = self._request("GET", "/auth/check")
-        self._raise_for_response(response, allow=(204, 200))
+        self._raise_for_response(response)
 
     def get_upload(self, upload_id: str) -> dict[str, Any]:
         response = self._request("GET", f"/uploads/{upload_id}")
@@ -318,7 +318,7 @@ class UploadEngine:
             "privacy": privacy,
         }
         response = self._request("POST", "/uploads", json=payload)
-        self._raise_for_response(response, allow=(201, 200))
+        self._raise_for_response(response)
         body = response.json()
         if not isinstance(body, dict) or "id" not in body:
             raise EngineError("Server returned an unexpected create response")
