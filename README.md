@@ -94,10 +94,14 @@ label on enforcing hosts:
 sudo install -d -o 10001 -g 10001 -m 0700 /mnt/data/yt-uploader
 ```
 
-### Build the production image on the server
+### Build the production image
 
-The image is built on the server; the Compose stack only references the
-resulting image and has intentionally no `build:` section.
+Portainer Git stacks and Docker Compose build the production image from this
+repository using the `build:` section in `docker-compose.yml`. The service has
+`pull_policy: build`, so Compose builds the local `yt-uploader` image from the
+cloned checkout instead of trying to pull it from a registry.
+
+A manual build is also supported from a checkout:
 
 ```sh
 docker build -t yt-uploader .
@@ -111,8 +115,11 @@ The production image:
 - embeds no credentials and never copies `.env`;
 - runs as UID/GID `10001` with a healthcheck on port 8765.
 
-Rebuild the image after pulling or making server changes, then recreate the
-container/stack so it uses the new image.
+Rebuild/redeploy after pulling or making server changes so the container uses
+the new image. Portainer Git/GitOps updates run Compose again with
+`pull_policy: build`, which rebuilds the image from the updated checkout; with
+Docker Compose directly, run `docker compose up -d` again (or `docker compose
+build` first).
 
 ### Configure the Portainer / Compose stack
 
@@ -135,18 +142,22 @@ At minimum set:
 | `TELEGRAM_BOT_TOKEN` | BotFather token. |
 | `TELEGRAM_CHAT_ID` | Chat that receives progress and issue messages. |
 
-In Portainer, deploy `docker-compose.yml` as a stack and set those variables in
-the stack environment. With Docker Compose directly:
+In Portainer, deploy `docker-compose.yml` as a Git repository stack (Compose
+path `docker-compose.yml`) and set those variables in the stack environment.
+The stack builds the image from the repository on deployment and redeployment.
+Leave the GitOps **Re-pull image** option off: `pull_policy: build` tells
+Compose to build `yt-uploader` from the cloned repository rather than pulling it
+from a registry. With Docker Compose directly:
 
 ```sh
 docker compose up -d
 ```
 
-The Compose file deliberately pins the stack to the prebuilt `yt-uploader`
-image and contains no `build:`, `env_file:`, named volumes, or host `.env`
-mount. It publishes only `${BIND_ADDR}:8765:8765`. Inside the container the
-service listens on `0.0.0.0:8765` so Docker can forward from the host's
-Tailscale address; the host binding is never a wildcard.
+The Compose file builds the local `yt-uploader` image from `.` with the
+`Dockerfile`, and contains no `env_file:`, named volumes, or host `.env` mount.
+It publishes only `${BIND_ADDR}:8765:8765`. Inside the container the service
+listens on `0.0.0.0:8765` so Docker can forward from the host's Tailscale
+address; the host binding is never a wildcard.
 
 The container runs with least privilege: UID/GID `10001:10001`, read-only root
 filesystem, `cap_drop: [ALL]`, `no-new-privileges`, non-privileged mode, a small

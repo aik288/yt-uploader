@@ -1,11 +1,17 @@
 # Portainer / Docker Compose stack for yt-uploader.
-# - Build the image on the server first:  docker build -t yt-uploader .
+# - Portainer Git stacks and Docker Compose build the production image from this
+#   repository (build: below, pull_policy: build). Manual build is also supported:
+#   docker build -t yt-uploader .
 # - Define the stack environment variables (UPLOAD_SECRET, YouTube, Telegram);
 #   they are passed to the container only through this environment mapping.
-# - There is intentionally no build:, env_file:, named volume, or .env mount.
+# - There is intentionally no env_file:, named volume, or .env mount.
 services:
   yt-uploader:
     image: yt-uploader
+    build:
+      context: .
+      dockerfile: Dockerfile
+    pull_policy: build
     container_name: yt-uploader
     restart: unless-stopped
     user: "10001:10001"

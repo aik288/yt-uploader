@@ -18,15 +18,20 @@ def _compose_service_block() -> str:
     return ACTIVE_COMPOSE.split("\n  yt-uploader:\n", 1)[1]
 
 
-def test_compose_uses_prebuilt_image_without_building_or_env_files():
+def test_compose_builds_local_image_without_env_files():
     service = _compose_service_block()
     assert service.startswith("    image: yt-uploader\n")
-    assert not re.search(r"(?m)^\s*build:", ACTIVE_COMPOSE)
+    build = re.search(r"(?ms)^    build:\n(.*?)(?=^    \S)", service)
+    assert build is not None
+    assert "      context: .\n" in build.group(1)
+    assert "      dockerfile: Dockerfile\n" in build.group(1)
+    assert "args:" not in build.group(1)
+    assert "\n    pull_policy: build\n" in service
     assert "env_file" not in ACTIVE_COMPOSE
     assert "docker.sock" not in ACTIVE_COMPOSE
     assert "network_mode: host" not in ACTIVE_COMPOSE
     assert "privileged: true" not in ACTIVE_COMPOSE
-    assert not re.search(r"(?m)^\s*secrets:", ACTIVE_COMPOSE)
+    assert not re.search(r"(?m)^secrets:", ACTIVE_COMPOSE)
     assert not re.search(r"(?m)^volumes:", ACTIVE_COMPOSE)
 
 

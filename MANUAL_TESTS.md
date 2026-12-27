@@ -62,14 +62,20 @@ On the server:
 
 - [ ] `sudo install -d -o 10001 -g 10001 -m 0700 /mnt/data/yt-uploader`
   (choose a disposable/backed-up directory for tests if appropriate).
-- [ ] Build on the server: `docker build -t yt-uploader .`. It succeeds without
-  any credentials supplied as build arguments, and no `.env` is copied into the
-  context/image.
+- [ ] Deploy the stack from the Git repository in Portainer (Compose path
+  `docker-compose.yml`), or run `docker compose up -d` / `docker build -t
+  yt-uploader .` manually. The Compose `build:` + `pull_policy: build` must
+  build the production image from the checkout without any credentials supplied
+  as build arguments, and no `.env` may be copied into the context/image. Leave
+  Portainer's GitOps **Re-pull image** option off.
 - [ ] Enter `UPLOAD_SECRET`, `BIND_ADDR` (the server's Tailscale IP, not
   `0.0.0.0`), and all six YouTube/Telegram values in the Portainer stack
   environment variables (or local `.env` for Compose substitution only, mode
   `0600`). Do not add an `env_file:` entry or mount `.env`.
-- [ ] Deploy/recreate the stack. The container becomes healthy.
+- [ ] Deploy/recreate the stack. The image builds locally (`docker images
+  yt-uploader` exists), the container starts using it, and becomes healthy. After
+  a new commit is pushed (or the stack is manually redeployed), confirm a
+  rebuild/recreate happens.
 
 Verify metadata and filesystem:
 

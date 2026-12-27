@@ -1,5 +1,6 @@
 # Production server image for yt-uploader.
-# Build on the server with:  docker build -t yt-uploader .
+# Built by Portainer/Docker Compose (build: in docker-compose.yml) or manually:
+#   docker build -t yt-uploader .
 # The default (final) stage is `production`. `--target test` builds the test image.
 
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7
