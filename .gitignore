@@ -1,0 +1,41 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Home-directory files that share this workspace directory in the dev environment
+/.bash*
+/.cache/
+/.config/
+/.local/
+/.npm/
+/.opencode/
+/.cargo/
+/.rustup/
+/.bash_history
+/.bash_logout
+/.bash_profile
+/.bashrc
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.whl
+
+# Local data and test output
+/data/
+/tmp/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+/test-output/
