@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 - Repository initialized locally (no remote).
-- Build steps 1–7 are implemented and passing tests: server (steps 1–4), CLI package (step 5), rofi/Sway front end (step 6), and Docker/Compose packaging plus least-privilege container checks (step 7). Real OAuth/upload checks remain deferred to `MANUAL_TESTS.md` because credentials are absent.
-- Next: docs step 8 — `README.md` and `MANUAL_TESTS.md`, final full test run, and final commit.
+- All eight build steps are implemented and passing tests: server (steps 1–4), CLI package (step 5), rofi/Sway front end (step 6), Docker/Compose packaging plus least-privilege container checks (step 7), and `README.md` + `MANUAL_TESTS.md` (step 8). Real OAuth/upload and on-device checks remain deferred to `MANUAL_TESTS.md` because credentials and laptop tools are absent in this environment.
+- No automated build steps remain. Next is executing `MANUAL_TESTS.md` when Google/Telegram credentials and the Sway laptop are available; Python 3.15 CLI smoke test also remains manual.
 - Chosen defaults: permanent failures pause automatic re-uploads and require an explicit retry/cancel; duplicate SHA-256 with different metadata returns 409.
 
 ## Done
@@ -28,10 +28,14 @@
   - Coverage includes config/auth-script validation; API happy path, wrong hash/reset, wrong secret/throttling, invalid privacy/title/size, duplicate/idempotent submit, metadata conflicts, resume after restart, chunk offsets, disk reservations; quota queueing/reset, dropped chunk resume, restart mid-upload, processing delay, Telegram failure keeping file; revoked/rejected action handling, restart recovery, seven-day issue alerts, cancel/replace, no duplicate uploads; mocked real YouTube resumable protocol and Telegram error redaction; CLI config URL validation/permissions, input validation, secret handling (env or `getpass`, never argv), secret checked before file read, corrupt-transfer reset limit, partial-offset resume, lost PATCH response recovery, interactive prompts, status/retry/cancel; rofi stubbed-tool tests (URI-list, plain path, prompt validation, Esc cancellation at every prompt, ffprobe failures, wrong secret sends no data, conflict, single-notification replacement, secret absent from logs/notifications, desktop installer) plus real ffprobe tests in container; stack-file static security checks; in-container runtime identity/write-protection/capability/read-only checks; `.env` not read by app.
 - `scripts/verify-container.sh` passed end to end: hardened tests 147 passed and production smoke checks passed.
 
+- Documentation (step 8):
+  - `README.md`: architecture, laptop/server requirements, Google OAuth (`scripts/auth.py`, exact scopes) and Telegram setup, image build and Portainer/Compose environment-variable deployment (no `.env` mount/`env_file`), all config defaults, Tailscale `BIND_ADDR`, pipx CLI usage (including hidden/env secret, config file permissions, resume, dedup, states, exit codes, failure/quota/action-required lifecycle), rofi/desktop installation and use, fake mode and control routes, API overview, security/backup notes, and test instructions.
+  - `MANUAL_TESTS.md`: checklists for real OAuth helper, Telegram, deployed server hardening/Tailscale binding/auth throttling, laptop config, fake-mode E2E and fake controls, live private/unlisted multi-chunk uploads, resume/duplicates/wrong secret, revoked-credential pause and recovery, quota/disk/size checks, cancel/retry/permanent failures, accelerated seven-day issue-alert schedule, Telegram delivery failure, Sway/rofi/desktop behavior, production least-privilege confirmation, cleanup, and Python 3.15 smoke check.
+- Final verification after docs: host suite `138 passed, 9 skipped` (skips are container-only and ffmpeg-dependent); `scripts/verify-container.sh` passed end to end with `147 passed` in the hardened Python 3.12.16 test container and all production image/container smoke checks passing.
+
 ## Next
-1. README.md: install pipx CLI, rofi/desktop install, ffmpeg/wl-clipboard/rofi/libnotify laptop requirements; server/Portainer setup, `docker build -t yt-uploader .`, stack env variables, bind dir ownership/SELinux `:Z`, Tailscale `BIND_ADDR`, OAuth scopes (`youtube.upload` + `youtube.readonly`), fake mode, cancel/retry/status, security notes.
-2. MANUAL_TESTS.md: real OAuth `scripts/auth.py`, Google credentials, Telegram, Tailscale bind, actual private/unlisted uploads, revoke/recover, seven-day alert, rofi/desktop on Sway, disk/quota checks.
-3. Final full test run (host + container script), update PROGRESS.md, commit.
+1. Run the live checklists in `MANUAL_TESTS.md` on a test YouTube channel and the Sway/rofi laptop; record outcomes as noted there.
+2. No further automated build work is pending.
 
 ## Open problems / notes
 - Dev host has Python 3.14.11 only; server runtime is verified in Python 3.12.16 inside the container. CLI is intended to work on 3.15 and uses no 3.14-only syntax; a Python 3.15 smoke test was not available locally.
