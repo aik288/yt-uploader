@@ -80,6 +80,8 @@ class Config:
     auth_block_seconds: float
     fake_services: bool
     fake_start_epoch: float = FAKE_START_EPOCH
+    listen_host: str = "0.0.0.0"
+    listen_port: int = 8765
 
     @property
     def db_path(self) -> Path:
@@ -126,6 +128,9 @@ class Config:
         data_dir = Path(env.get("DATA_DIR", "/data")).expanduser()
         if not data_dir.is_absolute():
             raise ConfigError("DATA_DIR must be an absolute path")
+        listen_port = int(_number(env, "PORT", 8765, minimum=1, integer=True))
+        if listen_port > 65535:
+            raise ConfigError("PORT must be at most 65535")
 
         return cls(
             data_dir=data_dir,
@@ -155,4 +160,6 @@ class Config:
             fake_start_epoch=float(
                 _number(env, "FAKE_START_EPOCH", FAKE_START_EPOCH, minimum=0)
             ),
+            listen_host=env.get("LISTEN_HOST", "0.0.0.0"),
+            listen_port=listen_port,
         )

@@ -13,7 +13,10 @@ from .errors import UpstreamError
 from .fakes import UploadState, VideoState
 
 TOKEN_URI = "https://oauth2.googleapis.com/token"
-UPLOAD_URI = "https://www.googleapis.com/upload/youtube/v3/videos"
+UPLOAD_URI = (
+    "https://www.googleapis.com/upload/youtube/v3/videos"
+    "?uploadType=resumable&part=snippet,status"
+)
 VIDEO_URI = "https://www.googleapis.com/youtube/v3/videos"
 YOUTUBE_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",

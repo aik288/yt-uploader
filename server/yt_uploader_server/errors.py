@@ -19,6 +19,10 @@ class NotFoundError(DomainError):
     pass
 
 
+class StorageFailure(DomainError):
+    pass
+
+
 class ConflictError(DomainError):
     def __init__(self, message: str, *, existing: dict | None = None):
         super().__init__(message)
