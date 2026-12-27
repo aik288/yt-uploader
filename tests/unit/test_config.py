@@ -132,6 +132,38 @@ def test_relative_data_dir_is_rejected():
         Config.from_env(env)
 
 
+def test_config_ignores_dotenv_files_and_reads_only_the_process_environment(
+    tmp_path, monkeypatch
+):
+    values = {
+        "UPLOAD_SECRET": "secret-from-dotenv",
+        "YOUTUBE_CLIENT_ID": "id",
+        "YOUTUBE_CLIENT_SECRET": "secret",
+        "YOUTUBE_REFRESH_TOKEN": "token",
+        "TELEGRAM_BOT_TOKEN": "bot",
+        "TELEGRAM_CHAT_ID": "1",
+        "DATA_DIR": str(tmp_path / "data"),
+    }
+    dotenv = tmp_path / ".env"
+    dotenv.write_text(
+        "".join(f"{key}={value}\n" for key, value in values.items()),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("UPLOAD_SECRET", raising=False)
+    for key in values:
+        monkeypatch.delenv(key, raising=False)
+    with pytest.raises(ConfigError, match="UPLOAD_SECRET is required"):
+        Config.from_env()
+    # Even with the full set present, only the mapping passed in is used.
+    config = Config.from_env(values)
+    assert config.upload_secret == "secret-from-dotenv"
+    for key in ("YOUTUBE_CLIENT_ID", "TELEGRAM_CHAT_ID"):
+        monkeypatch.delenv(key, raising=False)
+    with pytest.raises(ConfigError, match="UPLOAD_SECRET is required"):
+        Config.from_env()
+
+
 def test_fractional_gb_and_custom_retry_values():
     env = {
         "UPLOAD_SECRET": "x" * 16,

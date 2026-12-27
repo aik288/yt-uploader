@@ -51,20 +51,20 @@ class Worker(threading.Thread):
         self.telegram = telegram
         self.clock = clock
         self.fake_clock = fake_clock
-        self._wake = threading.Event()
-        self._stop = threading.Event()
+        self._wake_event = threading.Event()
+        self._stop_event = threading.Event()
         self.last_heartbeat = time.monotonic()
 
     def wake(self) -> None:
-        self._wake.set()
+        self._wake_event.set()
 
     def stop(self) -> None:
-        self._stop.set()
-        self._wake.set()
+        self._stop_event.set()
+        self._wake_event.set()
 
     def run(self) -> None:
-        while not self._stop.is_set():
-            self._wake.clear()
+        while not self._stop_event.is_set():
+            self._wake_event.clear()
             busy = False
             try:
                 busy = self.tick()
@@ -73,11 +73,11 @@ class Worker(threading.Thread):
                 # Log only the class for unexpected failures; upstream errors are
                 # converted to safe messages before reaching here.
                 logger.error("Worker tick failed: %s", type(exc).__name__)
-            if self._stop.is_set():
+            if self._stop_event.is_set():
                 break
             if busy:
                 continue
-            self._wake.wait(self._wait_timeout())
+            self._wake_event.wait(self._wait_timeout())
 
     def _wait_timeout(self) -> float | None:
         if self.fake_clock:

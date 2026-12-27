@@ -233,10 +233,15 @@ def create_app(config: Config | None = None) -> FastAPI:
                 raise HTTPException(
                     status_code=400, detail="Body length did not match Content-Length"
                 )
-            result = await anyio.to_thread.run_sync(
-                service.commit_chunk, upload_id, offset, temp_path, total
-            )
-            worker.wake()
+            try:
+                result = await anyio.to_thread.run_sync(
+                    service.commit_chunk, upload_id, offset, temp_path, total
+                )
+            finally:
+                # A conflicting chunk (for example a retry after a lost
+                # response) still holds the job lock briefly; wake the worker
+                # even when commit_chunk raises so due work is never stranded.
+                worker.wake()
             return result
         except _BodyTooLarge as exc:
             raise HTTPException(status_code=413, detail="Chunk is larger than 8 MiB") from exc

@@ -823,3 +823,29 @@ def test_retry_rejects_states_that_are_not_waiting(tmp_path):
         assert h.post(f"/uploads/{upload_id}/retry").status_code == 409
         assert h.post("/uploads/missing/retry").status_code == 404
         assert h.post("/uploads/missing/cancel").status_code == 404
+
+
+def test_rejected_chunk_conflict_still_wakes_worker(tmp_path):
+    # A duplicate/conflicting PATCH after a lost response races the worker.
+    # Even when commit_chunk raises (409), the request must wake the worker so
+    # due jobs cannot be stranded waiting for another request.
+    data = data_of(1200)
+    with ApiHarness(tmp_path / "data") as h:
+        upload_id = h.submit(data)
+        h.wait_job(upload_id, "done")
+        worker = h.c.app.state.worker
+        original_wake = worker.wake
+        calls: list[int] = []
+
+        def spy_wake():
+            calls.append(1)
+            original_wake()
+
+        worker.wake = spy_wake
+        response = h.patch(
+            f"/uploads/{upload_id}?offset=0",
+            content=data,
+            headers={"Content-Type": "application/octet-stream"},
+        )
+        assert response.status_code == 409
+        assert calls == [1]
