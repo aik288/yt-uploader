@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 - Repository initialized locally (no remote).
-- Build steps 1–4 are implemented on the server side and passing fake-backed tests, except that the real OAuth/upload check is deferred to `MANUAL_TESTS.md` because credentials are absent.
-- Next: CLI package (step 5), then rofi front end (step 6), Docker/Compose/least-privilege tests (step 7), docs (step 8).
+- Build steps 1–5 are implemented and passing tests: server (steps 1–4) and CLI package (step 5). Real OAuth/upload checks remain deferred to `MANUAL_TESTS.md` because credentials are absent.
+- Next: rofi front end (step 6), then Docker/Compose/least-privilege tests (step 7), docs (step 8).
 - Chosen defaults: permanent failures pause automatic re-uploads and require an explicit retry/cancel; duplicate SHA-256 with different metadata returns 409.
 
 ## Done
@@ -15,18 +15,19 @@
 - Upload service: validation, metadata-aware dedup, disk reservations, exact-offset chunk commits, auth failing-attempt throttling, cancel/retry, startup recovery.
 - Worker: durable state machine (`receiving → queued → uploading → verifying → done` plus `retry_wait`), server-side SHA-256 check, resumable YouTube retries, processing polls, quota queueing, action-required pauses, seven-day issue alerts, persistent ordered Telegram outbox, delete-after-Telegram-delivery finalization.
 - FastAPI app: all routes authenticated, generated docs disabled, streaming chunk upload with temp files, fake-only control routes, authenticated container health check, process entry point.
-- 78 tests passing on Python 3.14.11:
+- CLI package (`cli/`, installable with pipx): `yt-up FILE` prompts for name (required, ≤100, no `<`/`>`), optional description, privacy with no default, and a hidden secret; checks `/auth/check` before reading/sending any file data; hashes locally and sends 8 MiB chunks; resumes from the server-reported offset after partial sends, lost responses (409 resync), and hash-mismatch resets; never persists the secret or accepts it as an option; prints `Safe to close your laptop.` only after the server reports the complete file verified; `yt-up config` stores only the server URL (mode 0600); `yt-up status`, `retry`, `cancel` show/control server jobs.
+- 114 tests passing on Python 3.14.11:
   - config/auth-script validation;
   - API happy path, wrong hash/reset, wrong secret and throttling, invalid privacy/title/size, duplicate/idempotent submit, metadata conflicts, resume after restart, oversized/wrong-offset chunks, disk reservations;
   - quota queueing/reset, dropped chunk resume, restart mid-upload, processing delay, Telegram failure keeping the file;
   - revoked-token and rejected-video action handling, restart recovery, seven-day issue alerts, cancel/replace, no duplicate uploads;
-  - mocked real YouTube resumable protocol and Telegram error redaction.
+  - mocked real YouTube resumable protocol and Telegram error redaction;
+  - CLI config URL validation/permissions, title/description/privacy validation, secret handling (env or `getpass`, never argv), secret checked before file read, corrupt-transfer reset limit, partial-offset resume, lost PATCH response recovery, interactive CLI prompts/prompt loops, wrong-secret no-data test, status/retry/cancel commands.
 
 ## Next
-1. CLI package: config, upload engine, Typer commands, progress UI; tests for resume/retry/no persisted secret.
-2. Rofi front end, clipboard/URI handling, ffprobe check, rofi prompts, one-notification updates, `.desktop` installer; stubbed-tool tests.
-3. Dockerfile (production + test targets), Compose/Portainer stack, pinned requirement sets, container least-privilege checks, containerized unit/E2E run, real CLI↔HTTP E2E.
-4. README and `MANUAL_TESTS.md`; final full test run and commits.
+1. Rofi front end, clipboard/URI handling, ffprobe check, rofi prompts, one-notification updates, `.desktop` installer; stubbed-tool tests.
+2. Dockerfile (production + test targets), Compose/Portainer stack, pinned requirement sets, container least-privilege checks, containerized unit/E2E run, real CLI↔HTTP E2E.
+3. README and `MANUAL_TESTS.md`; final full test run and commits.
 
 ## Open problems / notes
 - Dev environment has Python 3.14.11 only (not 3.12/3.15). Server runtime must be verified in a Python 3.12 Podman image; CLI must avoid 3.14-only features and should be smoke-tested on host Python 3.15 if available.
